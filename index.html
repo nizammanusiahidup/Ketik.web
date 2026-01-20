@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Latihan Mengetik Cepat</title>
+    <style>
+        /* --- RESET & DASAR --- */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: #f4f6f8; /* Abu-abu sangat muda agar kartu putih menonjol */
+            color: #333;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        /* --- KONTAINER UTAMA --- */
+        .container {
+            background-color: #ffffff;
+            width: 100%;
+            max-width: 800px;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+            text-align: center;
+            transition: transform 0.3s ease;
+        }
+
+        /* --- JUDUL & HEADER --- */
+        header {
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #2c3e50;
+            margin-bottom: 10px;
+            letter-spacing: -0.5px;
+        }
+
+        p.subtitle {
+            color: #7f8c8d;
+            font-size: 1rem;
+        }
+
+        /* --- AREA STATISTIK (Waktu & WPM) --- */
+        .stats-container {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            margin-bottom: 30px;
+        }
+
+        .stat-box {
+            background-color: #f8f9fa;
+            padding: 10px 20px;
+            border-radius: 8px;
+            min-width: 120px;
+        }
+
+        .stat-label {
+            display: block;
+            font-size: 0.85rem;
+            color: #95a5a6;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 600;
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #2c3e50;
+        }
+
+        /* --- AREA TEKS UNTUK DIKETIK --- */
+        .quote-display {
+            font-family: 'Courier New', Courier, monospace; /* Font monospaced untuk alignment */
+            font-size: 1.5rem;
+            line-height: 1.6;
+            margin-bottom: 25px;
+            color: #bdc3c7; /* Warna teks abu-abu saat belum diketik */
+            user-select: none;
+            text-align: left;
+            word-wrap: break-word;
+            min-height: 80px; /* Mencegah layout jump */
+        }
+
+        .quote-display span.correct {
+            color: #27ae60; /* Hijau untuk benar */
+        }
+
+        .quote-display span.incorrect {
+            color: #e74c3c; /* Merah untuk salah */
+            background-color: #fadbd8;
+            border-radius: 2px;
+        }
+
+        /* --- AREA INPUT --- */
+        .input-area {
+            width: 100%;
+            padding: 15px;
+            font-size: 1.2rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            outline: none;
+            resize: none;
+            font-family: inherit;
+            color: #333;
+            transition: border-color 0.3s ease;
+            background-color: #fff;
+        }
+
+        .input-area:focus {
+            border-color: #3498db;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+        }
+
+        /* --- TOMBOL RESET --- */
+        .btn-reset {
+            margin-top: 25px;
+            padding: 12px 30px;
+            background-color: #2c3e50;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-reset:hover {
+            background-color: #1a252f;
+        }
+
+        .btn-reset svg {
+            width: 18px;
+            height: 18px;
+        }
+
+        /* --- MODAL HASIL (POPUP) --- */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+            z-index: 1000;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 40px;
+            border-radius: 12px;
+            text-align: center;
+            max-width: 400px;
+            width: 90%;
+            transform: translateY(20px);
+            transition: transform 0.3s ease;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.1);
+        }
+
+        .modal-overlay.active .modal-content {
+            transform: translateY(0);
+        }
+
+        .modal-title {
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            color: #2c3e50;
+        }
+
+        .result-score {
+            font-size: 3rem;
+            font-weight: 800;
+            color: #27ae60;
+            margin-bottom: 5px;
+        }
+
+        .result-detail {
+            color: #7f8c8d;
+            margin-bottom: 25px;
+        }
+
+        /* --- RESPONSIVITAS --- */
+        @media (max-width: 600px) {
+            .container {
+                padding: 25px;
+            }
+
+            h1 {
+                font-size: 1.5rem;
+            }
+
+            .quote-display {
+                font-size: 1.2rem;
+            }
+
+            .stats-container {
+                gap: 15px;
+            }
+
+            .stat-box {
+                min-width: auto;
+                padding: 8px 15px;
+                flex: 1;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>Tes Kecepatan Mengetik</h1>
+            <p class="subtitle">Ketik kalimat di bawah ini secepat mungkin</p>
+        </header>
+
+        <div class="stats-container">
+            <div class="stat-box">
+                <span class="stat-label">Waktu</span>
+                <span class="stat-value" id="timer">0s</span>
+            </div>
+            <div class="stat-box">
+                <span class="stat-label">Kecepatan (WPM)</span>
+                <span class="stat-value" id="wpm">0</span>
+            </div>
+        </div>
+
+        <!-- Area Teks Target -->
+        <div class="quote-display" id="quoteDisplay">
+            <!-- Kalimat akan dimuat di sini oleh JavaScript -->
+            Klik tombol reset untuk memulai...
+        </div>
+
+        <!-- Area Input Pengguna -->
+        <textarea 
+            class="input-area" 
+            id="quoteInput" 
+            rows="3" 
+            placeholder="Mulai mengetik di sini..." 
+            autocomplete="off" 
+            autocorrect="off" 
+            autocapitalize="off" 
+            spellcheck="false"></textarea>
+
+        <button class="btn-reset" onclick="resetGame()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+                <path d="M3 3v5h5"></path>
+            </svg>
+            Ulangi / Reset
+        </button>
+    </div>
+
+    <!-- Modal Hasil -->
+    <div class="modal-overlay" id="resultModal">
+        <div class="modal-content">
+            <h2 class="modal-title">Selesai!</h2>
+            <div class="result-score"><span id="finalWpm">0</span> WPM</div>
+            <p class="result-detail">Anda menyelesaikannya dalam <span id="finalTime">0</span> detik.</p>
+            <button class="btn-reset" onclick="closeModalAndReset()">Coba Lagi</button>
+        </div>
+    </div>
+
+    <script>
+        // --- DATA KALIMAT BAHASA INDONESIA ---
+        const quotes = [
+            "Cerdas itu bukan soal nilai bagus, tapi bagaimana kita bersikap.",
+            "Kesehatan adalah harta yang paling berharga dalam hidup ini.",
+            "Nasi goreng adalah makanan favorit hampir seluruh rakyat Indonesia.",
+            "Belajar bahasa pemrograman membutuhkan ketekunan dan konsistensi.",
+            "Matahari terbit di timur dan memberikan energi bagi seluruh makhluk hidup.",
+            "Internet memudahkan kita untuk mengakses informasi dari seluruh dunia.",
+            "Persahabatan sejati akan teruji ketika kita menghadapi masalah berat.",
+            "Kucing adalah hewan peliharaan yang lucu dan suka tidur seharian.",
+            "Indonesia adalah negara kepulauan yang memiliki kekayaan alam luar biasa.",
+            "Membaca buku dapat memperluas wawasan dan imajinasi kita.",
+            "Kopi hitam tanpa gula adalah minuman yang banyak disukai pekerja.",
+            "Lari pagi sangat baik untuk menjaga kesehatan jantung dan paru-paru.",
+            "Teknologi berkembang sangat pesat setiap tahunnya.",
+            "Hujan turun deras membasahi tanah yang kering di musim kemarau.",
+            "Menabung sejak dini adalah kunci untuk masa depan yang sejahtera."
+        ];
+
+        // --- VARIABEL STATE ---
+        const quoteDisplayElement = document.getElementById('quoteDisplay');
+        const quoteInputElement = document.getElementById('quoteInput');
+        const timerElement = document.getElementById('timer');
+        const wpmElement = document.getElementById('wpm');
+        const resultModal = document.getElementById('resultModal');
+        const finalWpmElement = document.getElementById('finalWpm');
+        const finalTimeElement = document.getElementById('finalTime');
+
+        let startTime;
+        let timerInterval;
+        let isGameActive = false;
+        let isFinished = false;
+
+        // --- INISIALISASI SAAT LOAD ---
+        window.addEventListener('DOMContentLoaded', () => {
+            renderNewQuote();
+        });
+
+        // --- EVENT LISTENER INPUT ---
+        quoteInputElement.addEventListener('input', () => {
+            if (!isGameActive && !isFinished) {
+                startGame();
+            }
+            
+            if (isFinished) return;
+
+            const arrayQuote = quoteDisplayElement.querySelectorAll('span');
+            const arrayValue = quoteInputElement.value.split('');
+
+            let correct = true;
+
+            // Loop setiap karakter dalam quote
+            arrayQuote.forEach((characterSpan, index) => {
+                const character = arrayValue[index];
+
+                if (character == null) {
+                    // Jika input kurang dari panjang quote, reset warna
+                    characterSpan.classList.remove('correct');
+                    characterSpan.classList.remove('incorrect');
+                    correct = false;
+                } else if (character === characterSpan.innerText) {
+                    // Jika benar
+                    characterSpan.classList.add('correct');
+                    characterSpan.classList.remove('incorrect');
+                } else {
+                    // Jika salah
+                    characterSpan.classList.remove('correct');
+                    characterSpan.classList.add('incorrect');
+                    correct = false;
+                }
+            });
+
+            // Cek apakah kalimat sudah selesai diketik dengan benar
+            if (correct && arrayValue.length === arrayQuote.length) {
+                finishGame();
+            }
+
+            // Update WPM real-time
+            updateWPM();
+        });
+
+        // --- FUNGSI UTAMA ---
+
+        function renderNewQuote() {
+            // Pilih kalimat acak
+            const randomIndex = Math.floor(Math.random() * quotes.length);
+            const quote = quotes[randomIndex];
+            
+            // Bersihkan tampilan
+            quoteDisplayElement.innerHTML = '';
+            
+            // Pecah kalimat menjadi span per huruf
+            quote.split('').forEach(character => {
+                const characterSpan = document.createElement('span');
+                characterSpan.innerText = character;
+                quoteDisplayElement.appendChild(characterSpan);
+            });
+
+            // Reset input dan state
+            quoteInputElement.value = null;
+            quoteInputElement.disabled = false;
+            timerElement.innerText = '0s';
+            wpmElement.innerText = '0';
+            isGameActive = false;
+            isFinished = false;
+            clearInterval(timerInterval);
+        }
+
+        function startGame() {
+            isGameActive = true;
+            startTime = new Date();
+            
+            // Jalankan timer setiap 100ms
+            timerInterval = setInterval(() => {
+                const currentTime = new Date();
+                const timeInSeconds = Math.floor((currentTime - startTime) / 1000);
+                timerElement.innerText = timeInSeconds + 's';
+                updateWPM();
+            }, 100);
+        }
+
+        function updateWPM() {
+            if (!isGameActive) return;
+
+            const currentTime = new Date();
+            const timeInMinutes = (currentTime - startTime) / 60000; // milidetik ke menit
+            
+            if (timeInMinutes === 0) {
+                wpmElement.innerText = 0;
+                return;
+            }
+
+            const wordsTyped = quoteInputElement.value.length / 5; // Standar WPM: 5 karakter = 1 kata
+            const wpm = Math.round(wordsTyped / timeInMinutes);
+            
+            // Tampilkan WPM
+            wpmElement.innerText = wpm < 0 || !isFinite(wpm) ? 0 : wpm;
+        }
+
+        function finishGame() {
+            isFinished = true;
+            isGameActive = false;
+            clearInterval(timerInterval);
+            quoteInputElement.disabled = true; // Kunci input
+
+            // Hitung data akhir
+            const finalTimeStr = timerElement.innerText;
+            const finalWpmVal = wpmElement.innerText;
+
+            // Tampilkan Modal
+            finalTimeElement.innerText = finalTimeStr.replace('s', '');
+            finalWpmElement.innerText = finalWpmVal;
+            resultModal.classList.add('active');
+        }
+
+        function resetGame() {
+            renderNewQuote();
+            quoteInputElement.focus();
+        }
+
+        function closeModalAndReset() {
+            resultModal.classList.remove('active');
+            resetGame();
+        }
+
+        // Fokus otomatis ke textarea saat user klik di area kosong (UX Improvement)
+        document.querySelector('.container').addEventListener('click', (e) => {
+            if (e.target.tagName !== 'BUTTON' && !isFinished) {
+                quoteInputElement.focus();
+            }
+        });
+
+    </script>
+</body>
+</html>
